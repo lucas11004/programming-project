@@ -9,15 +9,15 @@ os.environ['SDL_VIDEOCENTERED'] = "1"
 screen_width = 1440
 screen_height = 810
 
-
+screen = pygame.display.set_mode((screen_width,screen_height))
 #load buttons
-play_img = pygame.image.load('play-button.png').convert_alpha()
-lead_img = pygame.image.load('leaderboard-button.png').convert_alpha()
+play_img = pygame.image.load('images/play-button.png').convert_alpha()
+lead_img = pygame.image.load('images/leaderboard-button.png').convert_alpha()
 
 
 
 #this will create the screen that the game will run on
-screen = pygame.display.set_mode((screen_width,screen_height))
+
 timer = 0
 clock = pygame.time.Clock()
 running = True
