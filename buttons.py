@@ -9,7 +9,15 @@ class Button():
 		self.rect.topleft = (x,y)
 		
 	def draw(self, surface):
-		#draw button on screen
+
+		#get mouse position
+		pos = pygame.mouse.get_pos()
+		
+		#check mousover and clicked conditions
+		if self.rect.collidepoint(pos):
+			if pygame.mouse.get_pressed()[0] ==1:
+				print('click')
+				#draw button on screen
 		surface.blit(self.image, (self.rect.x, self.rect.y))
 
 

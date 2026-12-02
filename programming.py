@@ -12,11 +12,13 @@ screen_height = 810
 screen = pygame.display.set_mode((screen_width,screen_height))
 #load buttons
 play_img = pygame.image.load('images/play-button.png')
+playalt_img = pygame.image.load('images/play-button-alt.png')
 lead_img = pygame.image.load('images/leaderboard-button.png')
+leadalt_img = pygame.image.load('images/leaderboard-button-alt.png')
 
 #create button instance
-play_button = Button(100,200,play_img)
-lead_button = Button(100,200,lead_img)
+play_button = Button(600,410,play_img)
+lead_button = Button(10,760,lead_img)
 #this will create the screen that the game will run on
 
 timer = 0
