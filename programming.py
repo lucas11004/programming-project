@@ -23,19 +23,25 @@ lead_button = Button(10,760,lead_img)
 
 timer = 0
 clock = pygame.time.Clock()
-running = True
 back = pygame.image.load("images/background.png")
 back = pygame.transform.scale(back,(1440,810))
 #creates a contiunous game running loop
-while running:
-	game_display = screen.blit(back,(0,0))
-	play_button.draw(screen)
-	lead_button.draw(screen)
-	# this is for closing the game
-	for event in pygame.event.get():
-		if event.type == pygame.QUIT:
-			running = False
-		clock.tick(30)
-		timer += (1/30)
+def mainmenu():
+	running = True
+	while running:
+		game_display = screen.blit(back,(0,0))
+		if play_button.draw(screen):
+			print('PLAY')
+		if lead_button.draw(screen):
+			print('LEAD')
+		#if exit_button.draw(screen):
+		#	run = False
+		# this is for closing the game
+		for event in pygame.event.get():
+			if event.type == pygame.QUIT:
+				running = False
+			clock.tick(30)
+			timer += (1/30)
 
-	pygame.display.update()
+		pygame.display.update()
+mainmenu()
