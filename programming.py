@@ -18,15 +18,35 @@ leadalt_img = pygame.image.load('images/leaderboard-button-alt.png')
 
 #create button instance
 play_button = Button(600,410,play_img)
+playalt_button = Button(600,410,playalt_img)
 lead_button = Button(10,760,lead_img)
+leadalt_button = Button(10,760,leadalt_img)
 #this will create the screen that the game will run on
 
+
 timer = 0
+leaderboard = []
 clock = pygame.time.Clock()
 back = pygame.image.load("images/background.png")
 back = pygame.transform.scale(back,(1440,810))
+
+def load_leaderboard():
+    global leaderboard
+    
+    try:
+        with open("leaderboard.txt","r") as leaders:
+            leaderboard = []
+            for line in leaders:
+                leaderboard.append(line.strip())
+        leaders.close()
+    except IOError:
+        print("No leaderboard available.")
+    except ValueError:
+        print("File. error. No leaderboard was loaded.")
+
 #creates a contiunous game running loop
 def mainmenu():
+	global timer
 	running = True
 	while running:
 		game_display = screen.blit(back,(0,0))
