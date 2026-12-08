@@ -56,7 +56,8 @@ def mainmenu():
 
 			paragraph = 200
 			for leader in leaderboard:
-				screen.blit(300,paragraph,20)
+				screen.blit(300,paragraph,20) 
+				"""fix later"""
 				paragraph += 50
 			pygame.display.flip()
 			time.sleep(2)
