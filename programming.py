@@ -1,4 +1,4 @@
-import pygame,os,math
+import pygame,os,math,time
 from classes import *
 from buttons import *
 pygame.init()
@@ -17,10 +17,8 @@ lead_img = pygame.image.load('images/leaderboard-button.png')
 leadalt_img = pygame.image.load('images/leaderboard-button-alt.png')
 
 #create button instance
-play_button = Button(600,410,play_img)
-playalt_button = Button(600,410,playalt_img)
-lead_button = Button(10,760,lead_img)
-leadalt_button = Button(10,760,leadalt_img)
+play_button = Button(600,410,play_img,playalt_img)
+lead_button = Button(10,760,lead_img,leadalt_img)
 #this will create the screen that the game will run on
 
 
@@ -53,7 +51,16 @@ def mainmenu():
 		if play_button.draw(screen):
 			print('PLAY')
 		if lead_button.draw(screen):
-			print('LEAD')
+			screen.fill((0,0,0))
+			load_leaderboard()
+
+			paragraph = 200
+			for leader in leaderboard:
+				screen.blit(300,paragraph,20)
+				paragraph += 50
+			pygame.display.flip()
+			time.sleep(2)
+
 		#if exit_button.draw(screen):
 		#	run = False
 		# this is for closing the game
