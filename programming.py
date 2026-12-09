@@ -15,10 +15,15 @@ play_img = pygame.image.load('images/play-button.png')
 playalt_img = pygame.image.load('images/play-button-alt.png')
 lead_img = pygame.image.load('images/leaderboard-button.png')
 leadalt_img = pygame.image.load('images/leaderboard-button-alt.png')
+exit_img = pygame.image.load('images/exit button.png')
+exit_img = pygame.transform.scale(exit_img,(139,66))
+exitalt_img = pygame.image.load('images/exit-button-alt.png')
+exitalt_img = pygame.transform.scale(exitalt_img,(139,66))
 
 #create button instance
 play_button = Button(600,410,play_img,playalt_img)
 lead_button = Button(10,760,lead_img,leadalt_img)
+exit_button = Button(1290,10,exit_img,exitalt_img)
 #this will create the screen that the game will run on
 
 
@@ -62,9 +67,9 @@ def mainmenu():
 			pygame.display.flip()
 			time.sleep(2)
 
-		#if exit_button.draw(screen):
-		#	run = False
-		# this is for closing the game
+		if exit_button.draw(screen):
+			running = False
+		 #this is for closing the game
 		for event in pygame.event.get():
 			if event.type == pygame.QUIT:
 				running = False
