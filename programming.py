@@ -10,6 +10,7 @@ screen_width = 1440
 screen_height = 810
 
 screen = pygame.display.set_mode((screen_width,screen_height))
+game_display = pygame.display.set_mode((screen_width,screen_height))
 #load buttons
 play_img = pygame.image.load('images/play-button.png')
 playalt_img = pygame.image.load('images/play-button-alt.png')
@@ -19,6 +20,8 @@ exit_img = pygame.image.load('images/exit button.png')
 exit_img = pygame.transform.scale(exit_img,(139,66))
 exitalt_img = pygame.image.load('images/exit-button-alt.png')
 exitalt_img = pygame.transform.scale(exitalt_img,(139,66))
+map_img = pygame.image.load('images/map.png')
+map_img = pygame.transform.scale(map_img,(1440,810))
 
 #create button instance
 play_button = Button(600,410,play_img,playalt_img)
@@ -54,7 +57,7 @@ def mainmenu():
 	while running:
 		game_display = screen.blit(back,(0,0))
 		if play_button.draw(screen):
-			print('PLAY')
+			play()
 		if lead_button.draw(screen):
 			screen.fill((0,0,0))
 			load_leaderboard()
@@ -77,4 +80,9 @@ def mainmenu():
 			timer += (1/30)
 
 		pygame.display.update()
+
+def play():
+	game_display.blit(map_img,(0,0))
+	pygame.display.flip()
+
 mainmenu()
