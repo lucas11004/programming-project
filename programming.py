@@ -52,37 +52,49 @@ def load_leaderboard():
 
 #creates a contiunous game running loop
 def mainmenu():
-	global timer
-	running = True
-	while running:
-		game_display = screen.blit(back,(0,0))
-		if play_button.draw(screen):
-			play()
-		if lead_button.draw(screen):
-			screen.fill((0,0,0))
-			load_leaderboard()
+    global timer
+    running = True
+    while running:
+        screen.blit(back,(0,0))
+        if play_button.draw(screen):
+            play()
+        if lead_button.draw(screen):
+            screen.fill((0,0,0))
+            load_leaderboard()
 
-			paragraph = 200
-			for leader in leaderboard:
-				screen.blit(300,paragraph,20) 
-				"""fix later"""
-				paragraph += 50
-			pygame.display.flip()
-			time.sleep(2)
+            paragraph = 200
+            for leader in leaderboard:
+                screen.blit(300,paragraph,20) 
+                """fix later"""
+                paragraph += 50
+            pygame.display.flip()
+            time.sleep(2)
 
-		if exit_button.draw(screen):
-			running = False
-		 #this is for closing the game
-		for event in pygame.event.get():
-			if event.type == pygame.QUIT:
-				running = False
-			clock.tick(30)
-			timer += (1/30)
+        if exit_button.draw(screen):
+            running = False
+         #this is for closing the game
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            clock.tick(30)
+            timer += (1/30)
 
-		pygame.display.update()
+        pygame.display.update()
 
 def play():
-	game_display.blit(map_img,(0,0))
-	pygame.display.flip()
+    running = True
+
+    while running:
+        screen.blit(map_img,(0,0))
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+        pygame.display.update()
+        clock.tick(30)
+        
 
 mainmenu()
