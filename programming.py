@@ -82,6 +82,9 @@ def mainmenu():
         pygame.display.update()
 
 def play():
+    global height
+    global width
+    global player
     running = True
 
     while running:
@@ -93,6 +96,7 @@ def play():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     running = False
+
         pygame.display.update()
         clock.tick(30)
         
