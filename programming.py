@@ -91,6 +91,16 @@ def play():
 
     Player = player(100,240,512,400)
 
+    Zombie1 = zombie("easy", 200, 200)
+    Zombie2 = zombie("medium", 800, 300)
+    Zombie3 = zombie("hard", 1100, 600)
+
+    Zombies = [Zombie1, Zombie2, Zombie3]
+
+    wall1 = map(400, 300)
+    wall2 = map(430, 300)
+    wall3 = map(460, 300)
+
     while running:
         screen.blit(map_img,(0,0))
 
@@ -121,10 +131,49 @@ def play():
         if keys[pygame.K_d]:
             dx = Player.speed * dt
 
+        # Prevents faster diagonal movement
+        movement = pygame.math.Vector2(dx, dy)
+
+        if movement.length() > 0:
+            movement = movement.normalize()
+
+        dx = movement.x * Player.speed * dt
+        dy = movement.y * Player.speed * dt
+
+
         Player.move(dx, dy)
+
+        # Move zombies towards player
+        Zombie1.moveZombie(Player, dt)
+        Zombie2.moveZombie(Player, dt)
+        Zombie3.moveZombie(Player, dt)
 
         # Draw player
         Player.draw(screen)
+
+        # Draw zombies
+        Zombie1.draw(screen)
+        Zombie2.draw(screen)
+        Zombie3.draw(screen)
+
+        # Check zombie collisions
+        for Zombie in Zombies:
+
+            if Player.rect.colliderect(Zombie.rect):
+
+                Player.take_damage(1)
+        if Player.lives <= 0:
+
+            print("Game Over!") #temporary until i create a game over screen
+
+            running = False
+
+        # Draw player
+        Player.draw(screen)
+        Player.draw_health(screen)
+        # Draw walls
+        for wall in walls:
+            wall.draw(screen)
         pygame.display.update()
         
         

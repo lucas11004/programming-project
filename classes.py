@@ -1,6 +1,10 @@
+from tkinter import font
+
 import pygame
 import math
 import random
+
+walls = []
 
 class body:
     def __init__(self,myxpos,myypos,mycol,mysurf):
@@ -41,75 +45,222 @@ class human:
         self.speed = myspeed
 #defines the human class for my player and zombies
 
-    def get_health(health):
-        return health 
+    def get_health(self):
+        return self.health
 
-def set_health(newhealth):
-    health = newhealth
-#this health can be adjusted for the zombies
+    def set_health(self, newhealth):
+        self.health = newhealth
+    #this health can be adjusted for the zombies
 
 class player(human):
 
     def __init__(self, myhealth, myspeed, x, y):
         super().__init__(myhealth, myspeed)
+        self.last_damage = 0
+        self.damage_cooldown = 500
 
+        # Floating-point coordinates
         self.x = float(x)
         self.y = float(y)
 
+        # Player collision rectangle
         self.rect = pygame.Rect(x, y, 30, 30)
 
         self.lives = 3
 
     def move(self, dx, dy):
-        #updates the player's cooridnates 
+
+        # Move horizontally first
+        if dx != 0:
+            self.move_single_axis(dx, 0)
+
+        # Move vertically second
+        if dy != 0:
+            self.move_single_axis(0, dy)
+
+    def move_single_axis(self, dx, dy):
+
+        # Update precise coordinates
         self.x += dx
         self.y += dy
-        #updates the rectangle's position based on the player coordinates
+
+        # Update collision rectangle
         self.rect.x = round(self.x)
         self.rect.y = round(self.y)
-        #adds a boundary to the map so the player cannot leave the screen
+
+        # Check collision with walls
+        for wall in walls:
+
+            if self.rect.colliderect(wall.rect):
+
+                if dx > 0:
+                    self.rect.right = wall.rect.left
+
+                if dx < 0:
+                    self.rect.left = wall.rect.right
+
+                if dy > 0:
+                    self.rect.bottom = wall.rect.top
+
+                if dy < 0:
+                    self.rect.top = wall.rect.bottom
+
+                # Synchronise floating-point coordinates
+                self.x = float(self.rect.x)
+                self.y = float(self.rect.y)
+
+        # Prevent player leaving screen
         self.rect.clamp_ip(pygame.Rect(0, 0, 1440, 810))
-        #calculates the player's position as a float for a more accurate value and smoother movement
+
+        # Synchronise coordinates again
         self.x = float(self.rect.x)
         self.y = float(self.rect.y)
 
-    #draws the player as a rectangle on the screen 
+    def take_damage(self, damage):
+
+        current_time = pygame.time.get_ticks()
+
+        if current_time - self.last_damage >= self.damage_cooldown:
+
+            self.lives -= damage
+
+            self.last_damage = current_time
+
+            if self.lives < 0:
+                self.lives = 0
+
+    def draw_health(self, screen):
+
+        font = pygame.font.SysFont("Arial", 30)
+
+        health_text = font.render("Lives: " + str(self.lives),True,(255, 255, 255))
+
+        screen.blit(health_text, (80, 20))
+
     def draw(self, screen):
         pygame.draw.rect(screen, (255, 0, 0), self.rect)
 
 
-class map(object):
+class map:
+
     def __init__(self, wx, wy):
-        map.append(self)
         self.rect = pygame.Rect(wx, wy, 30, 30)
+        walls.append(self)
+
+    def draw(self, screen):
+        pygame.draw.rect(screen, (100, 100, 100), self.rect)
 
 #This provides the 3 lives system using a variable that can be changed in the main program
 
 class zombie(human):
-    def __init__(mydifficulty):
-        difficulty = mydifficulty
-        
-    def setdifficulty(self, difficulty):
+    def __init__(self, difficulty, x, y):
 
+        # Set zombie difficulty
         if difficulty == "easy":
-         self.health = 80
-         self.speed = 100
+            health = 80
+            speed = 100
 
         elif difficulty == "hard":
-            self.health = 120
-            self.speed = 210
+            health = 120
+            speed = 210
 
         else:
-            self.health = 100
-            self.speed = 150
-#This defines the different difficulties for the player, and adjusts the zombie health and speed to ensure there is a fair diffculty for every player
+            health = 100
+            speed = 150
 
-    def moveZombie(human,self):
-        dirvect = pygame.math.Vector(player.rect.x - self.rect.x,player.rect.y - self.rect.y)
-        dirvect.normalise()
-        dirvect.scale_to_length(self.speed)
-        self.rect.move_ip(dirvect)
-#This is used to figure out the zombie's position relative to the player and creates a direction vector for the ai to use to be attracted towards the player's position
+        super().__init__(health, speed)
+
+        # Starting position
+        self.x = float(x)
+        self.y = float(y)
+
+        self.rect = pygame.Rect(x, y, 30, 30)
+
+    def moveZombie(self, Player, dt):
+
+        # Calculate direction towards player
+        dirvect = pygame.math.Vector2(
+            Player.x - self.x,
+            Player.y - self.y
+        )
+
+        # Prevent division by zero
+        if dirvect.length() > 0:
+
+            # Normalise direction
+            dirvect = dirvect.normalize()
+
+            # Calculate movement
+            dx = dirvect.x * self.speed * dt
+            dy = dirvect.y * self.speed * dt
+
+            # Use existing collision system
+            self.move(dx, dy)
+
+    def move(self, dx, dy):
+
+        # Horizontal movement
+        if dx != 0:
+            self.move_single_axis(dx, 0)
+
+        # Vertical movement
+        if dy != 0:
+            self.move_single_axis(0, dy)
+
+    def move_single_axis(self, dx, dy):
+
+        self.x += dx
+        self.y += dy
+
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+
+        # Check wall collisions
+        for wall in walls:
+
+            if self.rect.colliderect(wall.rect):
+
+                if dx > 0:
+                    self.rect.right = wall.rect.left
+
+                if dx < 0:
+                    self.rect.left = wall.rect.right
+
+                if dy > 0:
+                    self.rect.bottom = wall.rect.top
+
+                if dy < 0:
+                    self.rect.top = wall.rect.bottom
+
+                self.x = float(self.rect.x)
+                self.y = float(self.rect.y)
+
+        # Keep zombie inside the screen
+        self.rect.clamp_ip(pygame.Rect(0, 0, 1440, 810))
+
+        self.x = float(self.rect.x)
+        self.y = float(self.rect.y)
+
+        self.last_damage = 0
+        self.damage_cooldown = 1000
+        def take_damage(self, damage):
+
+            current_time = pygame.time.get_ticks()
+
+            if current_time - self.last_damage >= self.damage_cooldown:
+
+                self.health -= damage
+
+            self.last_damage = current_time
+
+            if self.health < 0:
+                self.health = 0
+
+
+    def draw(self, screen):
+        pygame.draw.rect(screen, (0, 150, 0), self.rect)
+
+
 class items(body):
     def __init__(self,mybandage,mymedkit):
         self.bandage = mybandage
