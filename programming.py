@@ -59,7 +59,7 @@ def mainmenu():
         if play_button.draw(screen):
             play()
         if lead_button.draw(screen):
-            screen.fill((0,0,0))
+            '''screen.fill((0,0,0))
             load_leaderboard()
 
             paragraph = 200
@@ -69,6 +69,7 @@ def mainmenu():
                 paragraph += 50
             pygame.display.flip()
             time.sleep(2)
+            '''
 
         if exit_button.draw(screen):
             running = False
