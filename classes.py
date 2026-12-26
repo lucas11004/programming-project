@@ -49,33 +49,33 @@ def set_health(newhealth):
 #this health can be adjusted for the zombies
 
 class player(human):
-    def __init__(mylives):
-        lives = mylives
 
-    def get_lives(lives):
-        return lives
+    def __init__(self, myhealth, myspeed, x, y):
+        super().__init__(myhealth, myspeed)
 
-    def set_lives(newlives):
-        lives = newlives
+        self.x = float(x)
+        self.y = float(y)
+
+        self.rect = pygame.Rect(x, y, 30, 30)
+
+        self.lives = 3
+
     def move(self, dx, dy):
-        if dx != 0:
-            self.move_single_axis(dx, 0)
-        if dy != 0:
-            self.move_single_axis(0, dy)
-   
-    def move_single_axis(self, dx, dy):
-        self.rect.x += dx
-        self.rect.y += dy
-        for wall in map:
-            if self.rect.colliderect(wall.rect):
-                if dx > 0:
-                    self.rect.right = wall.rect.left
-                if dx < 0:
-                    self.rect.left = wall.rect.right
-                if dy > 0:
-                    self.rect.bottom = wall.rect.top
-                if dy < 0:
-                    self.rect.top = wall.rect.bottom
+        #updates the player's cooridnates 
+        self.x += dx
+        self.y += dy
+        #updates the rectangle's position based on the player coordinates
+        self.rect.x = round(self.x)
+        self.rect.y = round(self.y)
+        #adds a boundary to the map so the player cannot leave the screen
+        self.rect.clamp_ip(pygame.Rect(0, 0, 1440, 810))
+        #calculates the player's position as a float for a more accurate value and smoother movement
+        self.x = float(self.rect.x)
+        self.y = float(self.rect.y)
+
+    #draws the player as a rectangle on the screen 
+    def draw(self, screen):
+        pygame.draw.rect(screen, (255, 0, 0), self.rect)
 
 
 class map(object):
@@ -89,16 +89,19 @@ class zombie(human):
     def __init__(mydifficulty):
         difficulty = mydifficulty
         
-    def setdifficulty(difficulty):
+    def setdifficulty(self, difficulty):
+
         if difficulty == "easy":
-            health = 80
-            speed = 1
+         self.health = 80
+         self.speed = 100
+
         elif difficulty == "hard":
-            health = 120
-            speed = 3
-        else: 
-            health = 100
-            speed = 2
+            self.health = 120
+            self.speed = 210
+
+        else:
+            self.health = 100
+            self.speed = 150
 #This defines the different difficulties for the player, and adjusts the zombie health and speed to ensure there is a fair diffculty for every player
 
     def moveZombie(human,self):

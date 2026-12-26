@@ -76,16 +76,20 @@ def mainmenu():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            clock.tick(30)
-            timer += (1/30)
-
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
         pygame.display.update()
+        clock.tick(60)/1000
+        timer += (1/60)/1000
 
 def play():
     global height
     global width
     global player
     running = True
+
+    Player = player(100,240,512,400)
 
     while running:
         screen.blit(map_img,(0,0))
@@ -97,8 +101,32 @@ def play():
                 if event.key == pygame.K_ESCAPE:
                     running = False
 
+        # Check keyboard input and calculates movement in pixels per second 
+        keys = pygame.key.get_pressed()
+
+        dx = 0
+        dy = 0
+
+        dt = clock.tick(60) / 1000
+
+        if keys[pygame.K_w]:
+            dy = -Player.speed * dt
+
+        if keys[pygame.K_s]:
+            dy = Player.speed * dt
+
+        if keys[pygame.K_a]:
+            dx = -Player.speed * dt
+
+        if keys[pygame.K_d]:
+            dx = Player.speed * dt
+
+        Player.move(dx, dy)
+
+        # Draw player
+        Player.draw(screen)
         pygame.display.update()
-        clock.tick(30)
+        
         
 
 mainmenu()
